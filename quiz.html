@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Infinite God Quiz</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:#020617;
+    color:white;
+}
+
+/* ===== ULTRA BACKGROUND ===== */
+.bg{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background: radial-gradient(circle at top, #0f172a, #020617);
+}
+
+.orb{
+    position:absolute;
+    width:350px;
+    height:350px;
+    border-radius:50%;
+    filter:blur(90px);
+    opacity:0.35;
+    animation: float 6s infinite alternate;
+}
+
+.orb1{background:#38bdf8; top:10%; left:10%;}
+.orb2{background:#a78bfa; top:60%; left:70%;}
+.orb3{background:#22c55e; top:40%; left:30%;}
+
+@keyframes float{
+    from{transform:translateY(0);}
+    to{transform:translateY(60px) scale(1.2);}
+}
+
+/* ===== QUIZ BOX ===== */
+.container{
+    width:90%;
+    max-width:650px;
+    padding:25px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,0.1);
+    text-align:center;
+    z-index:2;
+}
+
+h1{
+    color:#38bdf8;
+    margin-bottom:10px;
+}
+
+#timer{
+    color:#facc15;
+    margin-bottom:10px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.2s;
+    font-weight:bold;
+}
+
+button:hover{
+    transform:scale(1.04);
+    background:#38bdf8;
+    color:black;
+}
+
+#result{
+    margin-top:15px;
+    font-size:20px;
+    color:#22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+</div>
+
+<div class="container">
+    <h1>⚡ ULTRA AURA INFINITE MODE</h1>
+
+    <div id="timer">Time: 15</div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+
+    <div id="result"></div>
+</div>
+
+<script>
+
+/* ===== HUGE QUESTION BANK ===== */
+const questionBank = [
+    {q:"If x=3, value of x²+2x?", options:["15","9","12","10"], answer:0},
+    {q:"Binary of 10?", options:["1010","1111","1001","1100"], answer:0},
+    {q:"Derivative of x²?", options:["2x","x","x²","1"], answer:0},
+    {q:"Which gate gives output 1 only if both inputs are 1?", options:["AND","OR","NOT","XOR"], answer:0},
+    {q:"Log10(1000)?", options:["2","3","1","4"], answer:1},
+
+    {q:"CPU full form?", options:["Central Processing Unit","Core Power Unit","Control Program","None"], answer:0},
+    {q:"Fastest memory?", options:["Cache","RAM","ROM","HDD"], answer:0},
+    {q:"Earth revolves around?", options:["Sun","Moon","Mars","Venus"], answer:0},
+    {q:"Which is not programming language?", options:["Python","HTML","Java","Car"], answer:3},
+    {q:"0 factorial?", options:["1","0","Undefined","2"], answer:0},
+
+    {q:"Which planet is hottest?", options:["Mercury","Venus","Mars","Jupiter"], answer:1},
+    {q:"Water pH value?", options:["7","1","14","10"], answer:0},
+    {q:"Binary uses?", options:["0 and 1","A and B","X and Y","1 and 2"], answer:0},
+    {q:"Light speed?", options:["3×10^8 m/s","3×10^6","3×10^5","3×10^7"], answer:0},
+    {q:"Biggest organ?", options:["Skin","Heart","Liver","Brain"], answer:0},
+
+    {q:"Which is renewable energy?", options:["Coal","Solar","Diesel","Petrol"], answer:1},
+    {q:"1 Byte = ?", options:["8 bits","4 bits","2 bits","16 bits"], answer:0},
+    {q:"Sun is?", options:["Star","Planet","Moon","Asteroid"], answer:0},
+    {q:"Which is input device?", options:["Keyboard","Monitor","Printer","Speaker"], answer:0},
+    {q:"Which is output device?", options:["Monitor","Keyboard","Mouse","Scanner"], answer:0}
+];
+
+/* ===== RANDOM 10 EVERY TIME ===== */
+function getRandom(){
+    let shuffled = questionBank.sort(()=>Math.random()-0.5);
+    return shuffled.slice(0,10);
+}
+
+let questions = getRandom();
+
+/* ===== VARIABLES ===== */
+let current=0;
+let score=0;
+let time=15;
+let timer;
+
+/* ===== LOAD QUESTION ===== */
+function loadQ(){
+
+    if(current>=questions.length){
+
+        document.getElementById("question").innerHTML="";
+        document.getElementById("options").innerHTML="";
+
+        document.getElementById("result").innerHTML=
+        "🏆 FINAL AURA SCORE: "+score+"/10<br>NEW QUIZ NEXT TIME ⚡";
+
+        clearInterval(timer);
+
+        setTimeout(()=>{
+            window.location.href="index.html";
+        },3000);
+
+        return;
+    }
+
+    let q=questions[current];
+
+    document.getElementById("question").innerHTML=q.q;
+
+    let html="";
+    q.options.forEach((opt,i)=>{
+        html+=`<button onclick="check(${i})">${opt}</button>`;
+    });
+
+    document.getElementById("options").innerHTML=html;
+
+    resetTimer();
+}
+
+/* ===== CHECK ANSWER ===== */
+function check(i){
+    if(i===questions[current].answer){
+        score++;
+    }
+    current++;
+    loadQ();
+}
+
+/* ===== TIMER ===== */
+function resetTimer(){
+    clearInterval(timer);
+    time=15;
+
+    document.getElementById("timer").innerHTML="Time: "+time;
+
+    timer=setInterval(()=>{
+        time--;
+
+        if(time<=0){
+            current++;
+            loadQ();
+            return;
+        }
+
+        document.getElementById("timer").innerHTML="Time: "+time;
+    },1000);
+}
+
+loadQ();
+
+</script>
+
+</body>
+</html>
